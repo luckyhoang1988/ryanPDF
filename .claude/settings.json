@@ -1,0 +1,29 @@
+{
+  "project": {
+    "name": "RyanPDF",
+    "description": "PDF Toolkit webapp — FastAPI backend + React frontend",
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "paths": {
+    "plan": "plan_chuan.md",
+    "backend": "backend/",
+    "app": "backend/app/",
+    "tests": "backend/tests/",
+    "models": "backend/app/models/",
+    "routers": "backend/app/routers/",
+    "services": "backend/app/services/",
+    "schemas": "backend/app/schemas/",
+    "migrations": "backend/migrations/"
+  },
+  "commands": {
+    "test": ".venv\\Scripts\\python.exe -m pytest -v --tb=short",
+    "test_file": ".venv\\Scripts\\python.exe -m pytest {file} -v --tb=short",
+    "lint": ".venv\\Scripts\\python.exe -m ruff check app/ tests/",
+    "lint_fix": ".venv\\Scripts\\python.exe -m ruff check --fix app/ tests/",
+    "migrate": ".venv\\Scripts\\python.exe -m alembic revision --autogenerate -m \"{message}\"",
+    "upgrade": ".venv\\Scripts\\python.exe -m alembic upgrade head",
+    "dev": ".venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
+  },
+  "cwd_for_commands": "backend/"
+}

@@ -1,0 +1,51 @@
+# docker-compose cho môi trường dev/staging.
+# - `db`: PostgreSQL 16 (dữ liệu bền qua volume `pgdata`).
+# - `backend`: FastAPI; chạy `alembic upgrade head` trước khi start uvicorn.
+#
+# Chạy:  docker compose up --build
+# Health: http://localhost:8000/health
+#
+# Lưu ý: backend đọc cấu hình từ ./backend/.env (POSTGRES_HOST bị override = "db"
+# — tên service — thay cho "localhost").
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Dùng chung backend/.env → POSTGRES_USER/PASSWORD/DB đồng bộ với backend.
+    # (Postgres image bỏ qua các biến khác như JWT_*.)
+    env_file:
+      - ./backend/.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Chỉ bind localhost để không lộ DB ra ngoài máy dev.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # $$ để container shell tự nội suy biến (từ env_file), không phải compose.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override: trong mạng compose, DB nằm ở host "db" (tên service).
+      POSTGRES_HOST: db
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"
+    ports:
+      - "8000:8000"
+    volumes:
+      # Lưu file người dùng bền ngoài container (LocalFileStorage).
+      - storage:/srv/storage
+
+volumes:
+  pgdata:
+  storage:

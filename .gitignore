@@ -1,0 +1,29 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Môi trường / bí mật ---
+.env
+.env.*
+!.env.example
+
+# --- Storage file người dùng ---
+backend/storage/*
+!backend/storage/.gitignore
+
+# --- Node / frontend (phase sau) ---
+node_modules/
+dist/
+frontend/.vite/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
